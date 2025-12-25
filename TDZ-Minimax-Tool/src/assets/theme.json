@@ -1,0 +1,72 @@
+{
+  "theme": {
+    "name": "Modern Dark",
+    "version": "1.0",
+    "colors": {
+      "primary": "#6366F1",
+      "primary_light": "#818CF8",
+      "primary_dark": "#4F46E5",
+      "secondary": "#8B5CF6",
+      "success": "#10B981",
+      "warning": "#F59E0B",
+      "error": "#EF4444",
+      "info": "#3B82F6",
+      "background": {
+        "dark": "#0F172A",
+        "darker": "#020617",
+        "light": "#1E293B",
+        "lighter": "#334155",
+        "extra_light": "#475569"
+      },
+      "text": {
+        "primary": "#F1F5F9",
+        "secondary": "#CBD5E1",
+        "tertiary": "#94A3B8",
+        "disabled": "#64748B"
+      },
+      "border": "#475569"
+    },
+    "typography": {
+      "font_family": "Segoe UI",
+      "sizes": {
+        "xs": 10,
+        "sm": 11,
+        "base": 12,
+        "lg": 13,
+        "xl": 14,
+        "2xl": 16,
+        "3xl": 18,
+        "4xl": 20,
+        "5xl": 24
+      }
+    },
+    "spacing": {
+      "xs": 4,
+      "sm": 8,
+      "md": 12,
+      "lg": 16,
+      "xl": 24,
+      "2xl": 32,
+      "3xl": 48
+    },
+    "border_radius": {
+      "none": 0,
+      "sm": 4,
+      "md": 8,
+      "lg": 12,
+      "xl": 16,
+      "full": 9999
+    },
+    "shadows": {
+      "light": "0 1px 2px #0000001A",
+      "medium": "0 4px 6px #00000033",
+      "dark": "0 10px 15px #0000004D"
+    },
+    "animations": {
+      "duration_fast": 200,
+      "duration_normal": 300,
+      "duration_slow": 500,
+      "easing": "ease-in-out"
+    }
+  }
+}

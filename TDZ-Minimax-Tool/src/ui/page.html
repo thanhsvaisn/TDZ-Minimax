@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TDZ Studio Pro - AI Voice Gen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                fontFamily: {
+                    sans: ['Inter', 'sans-serif'],
+                },
+                extend: {
+                    colors: {
+                        slate: {
+                            850: '#1e293b', // Custom dark
+                            900: '#0f172a', // Deep background
+                            950: '#020617', // Main background
+                        },
+                        primary: {
+                            500: '#6366f1', // Indigo
+                            600: '#4f46e5',
+                            glow: 'rgba(99, 102, 241, 0.5)'
+                        }
+                    },
+                    boxShadow: {
+                        'glow': '0 0 20px -5px rgba(99, 102, 241, 0.4)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        
+        /* Utility for hiding scrollbar but keeping function */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .glass {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .input-dark {
+            @apply bg-slate-900/50 border border-slate-700 text-slate-200 rounded-lg focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500 transition-all outline-none placeholder-slate-500;
+        }
+
+        .btn-primary {
+            @apply bg-gradient-to-r from-primary-600 to-indigo-600 hover:from-primary-500 hover:to-indigo-500 text-white font-medium shadow-lg shadow-indigo-900/20 transition-all active:scale-[0.98];
+        }
+        
+        .card-hover {
+            @apply hover:bg-slate-800/50 transition-colors border border-transparent hover:border-slate-700 cursor-pointer;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-300 h-screen w-screen overflow-hidden flex antialiased selection:bg-primary-500/30 selection:text-white">
+
+    <aside class="w-[280px] bg-slate-900 border-r border-white/5 flex flex-col shrink-0 z-20">
+        <div class="h-16 flex items-center px-6 border-b border-white/5">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-glow mr-3">
+                <i class="fa-solid fa-wave-square"></i>
+            </div>
+            <div>
+                <h1 class="text-white font-bold text-lg tracking-tight">TDZ Studio</h1>
+                <p class="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">Enterprise Edition</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 px-3 py-6 space-y-1">
+            <p class="px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Workspace</p>
+            
+            <button onclick="switchTab('tts')" id="nav-tts" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all group relative overflow-hidden">
+                <span class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-primary-500 rounded-r-full opacity-0 transition-opacity group-[.active]:opacity-100"></span>
+                <i class="fa-solid fa-wand-magic-sparkles w-5 text-center transition-colors group-[.active]:text-primary-400"></i>
+                <span class="group-[.active]:text-white">Text to Speech</span>
+            </button>
+
+            <button onclick="switchTab('clone')" id="nav-clone" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-white/5 transition-all group">
+                <i class="fa-solid fa-fingerprint w-5 text-center"></i>
+                <span>Voice Cloning</span>
+            </button>
+
+            <button onclick="switchTab('multi')" id="nav-multi" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-white/5 transition-all group">
+                <i class="fa-solid fa-users w-5 text-center"></i>
+                <span>Multi-Speaker</span>
+            </button>
+
+            <p class="px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 mt-8">Configuration</p>
+            
+            <button onclick="switchTab('settings')" id="nav-settings" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-white/5 transition-all group">
+                <i class="fa-solid fa-sliders w-5 text-center"></i>
+                <span>Settings</span>
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-white/5">
+            <div class="flex items-center gap-3 p-2 rounded-lg hover:bg-white/5 transition-colors cursor-pointer">
+                <div class="w-8 h-8 rounded-full bg-slate-700 border border-slate-600 overflow-hidden">
+                    <img src="https://ui-avatars.com/api/?name=Admin+User&background=6366f1&color=fff" alt="User">
+                </div>
+                <div class="flex-1 overflow-hidden">
+                    <p class="text-sm font-medium text-white truncate">Admin User</p>
+                    <p class="text-xs text-slate-500 truncate">Pro Plan</p>
+                </div>
+                <i class="fa-solid fa-chevron-right text-xs text-slate-600"></i>
+            </div>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col relative bg-gradient-to-b from-slate-900 to-slate-950">
+        
+        <header class="h-16 glass absolute top-0 left-0 right-0 z-10 flex items-center justify-between px-8">
+            <div class="flex items-center gap-4">
+                <h2 id="page-title" class="text-lg font-semibold text-white">Text to Speech</h2>
+                <div class="h-4 w-[1px] bg-slate-700"></div>
+                <span class="flex items-center gap-2 text-xs font-medium text-emerald-400 bg-emerald-400/10 px-2 py-1 rounded-md border border-emerald-400/20">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    System Ready
+                </span>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-2 px-3 py-1.5 bg-slate-800/50 rounded-full border border-white/10">
+                    <span class="text-xs text-slate-400">Balance:</span>
+                    <span class="text-xs font-bold text-white">2,450 credits</span>
+                </div>
+                <button class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center transition-colors">
+                    <i class="fa-regular fa-bell text-slate-400 text-sm"></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="flex-1 pt-16 overflow-hidden relative">
+            
+            <div id="view-tts" class="view-section h-full flex">
+                <div class="flex-1 flex flex-col p-6 min-w-0">
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="flex gap-2">
+                            <button class="px-3 py-1.5 text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-md border border-white/5 transition-colors">
+                                <i class="fa-regular fa-newspaper mr-1.5"></i>News
+                            </button>
+                            <button class="px-3 py-1.5 text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-md border border-white/5 transition-colors">
+                                <i class="fa-solid fa-book-open mr-1.5"></i>Audiobook
+                            </button>
+                        </div>
+                        <div class="text-xs text-slate-500 font-mono">Autosaved 2m ago</div>
+                    </div>
+
+                    <div class="flex-1 relative group">
+                        <textarea class="w-full h-full bg-slate-900/30 border border-slate-800 rounded-xl p-6 text-base leading-relaxed text-slate-100 focus:ring-1 focus:ring-primary-500/50 focus:border-slate-700 outline-none resize-none placeholder-slate-600 transition-all font-light" 
+                        spellcheck="false"
+                        placeholder="Type or paste your text here to generate audio..."></textarea>
+                        
+                        <div class="absolute bottom-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button class="p-2 bg-slate-800 text-slate-400 hover:text-white rounded-lg shadow-lg border border-slate-700 text-xs">
+                                <i class="fa-solid fa-eraser"></i>
+                            </button>
+                            <button class="p-2 bg-slate-800 text-slate-400 hover:text-white rounded-lg shadow-lg border border-slate-700 text-xs">
+                                <i class="fa-regular fa-paste"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 flex justify-between items-center">
+                        <div class="flex items-center gap-2">
+                            <div class="h-1.5 w-32 bg-slate-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-indigo-500 w-[15%]"></div>
+                            </div>
+                            <span class="text-xs text-slate-500">240/5000 chars</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="w-[340px] bg-slate-900/50 border-l border-white/5 backdrop-blur-sm p-5 flex flex-col gap-6 overflow-y-auto">
+                    
+                    <div>
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 block">Voice Model</label>
+                        <div class="relative">
+                            <div class="flex items-center gap-3 p-3 bg-slate-800 border border-primary-500 rounded-xl cursor-pointer shadow-glow">
+                                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-pink-500 to-orange-400 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-music text-white text-sm"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="font-semibold text-white text-sm truncate">Rachel - American</div>
+                                    <div class="text-xs text-slate-400">Narrative, Calm</div>
+                                </div>
+                                <i class="fa-solid fa-chevron-down text-xs text-slate-500"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 block">Settings</label>
+                        <div class="bg-slate-800/50 rounded-xl p-4 border border-white/5 space-y-5">
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="text-xs text-slate-300">Speed</span>
+                                    <span class="text-xs font-mono text-primary-400">1.0x</span>
+                                </div>
+                                <input type="range" class="w-full h-1 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-primary-500" min="0.5" max="2" step="0.1">
+                            </div>
+                            
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="text-xs text-slate-300">Stability</span>
+                                    <span class="text-xs font-mono text-primary-400">75%</span>
+                                </div>
+                                <input type="range" class="w-full h-1 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-primary-500" min="0" max="100" value="75">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 p-1 bg-slate-900 rounded-lg">
+                                <button class="py-1.5 text-xs font-medium rounded text-white bg-slate-700 shadow-sm">Fast</button>
+                                <button class="py-1.5 text-xs font-medium rounded text-slate-500 hover:text-slate-300">HD (Slow)</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-auto pt-6">
+                        <button class="btn-primary w-full py-3.5 rounded-xl flex items-center justify-center gap-2 group">
+                            <i class="fa-solid fa-wand-magic-sparkles group-hover:rotate-12 transition-transform"></i>
+                            <span>Generate Audio</span>
+                        </button>
+                        <p class="text-[10px] text-center text-slate-600 mt-3">Estimated cost: 15 credits</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-clone" class="view-section h-full hidden p-8 overflow-y-auto">
+                <div class="max-w-4xl mx-auto">
+                    <div class="mb-8">
+                        <h3 class="text-2xl font-bold text-white mb-2">Voice Cloning</h3>
+                        <p class="text-slate-400">Create a digital replica of your voice with just a few samples.</p>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="bg-slate-900/50 border border-white/5 rounded-2xl p-1 overflow-hidden">
+                            <div class="bg-slate-900/80 p-6 border-b border-white/5">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="w-8 h-8 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-sm border border-indigo-500/30">1</div>
+                                    <h4 class="font-semibold text-lg text-white">Upload Samples</h4>
+                                </div>
+                                <p class="text-sm text-slate-400 pl-11">Upload 3-5 high quality audio files (WAV, MP3) without background noise.</p>
+                            </div>
+                            
+                            <div class="p-8">
+                                <div class="border-2 border-dashed border-slate-700 rounded-xl bg-slate-900/30 hover:bg-slate-800/30 hover:border-indigo-500/50 transition-all cursor-pointer h-48 flex flex-col items-center justify-center group">
+                                    <div class="w-16 h-16 rounded-full bg-slate-800 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform shadow-lg">
+                                        <i class="fa-solid fa-cloud-arrow-up text-2xl text-slate-400 group-hover:text-indigo-400 transition-colors"></i>
+                                    </div>
+                                    <p class="text-slate-300 font-medium">Click to upload or drag files here</p>
+                                    <p class="text-xs text-slate-500 mt-2">Max 10MB per file</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-900/50 border border-white/5 rounded-2xl p-6">
+                            <div class="flex items-center gap-3 mb-6">
+                                <div class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center font-bold text-sm border border-slate-700">2</div>
+                                <h4 class="font-semibold text-lg text-white">Name & Train</h4>
+                            </div>
+                            
+                            <div class="pl-11 flex gap-4">
+                                <input type="text" class="input-dark flex-1 px-4 py-3" placeholder="e.g. My Narrator Voice">
+                                <button class="btn-primary px-8 rounded-lg whitespace-nowrap">Start Training</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-settings" class="view-section h-full hidden p-8 overflow-y-auto">
+                <div class="max-w-3xl mx-auto space-y-8">
+                    <div class="bg-slate-900/50 border border-white/5 rounded-2xl overflow-hidden">
+                        <div class="px-6 py-4 border-b border-white/5 bg-white/[0.02]">
+                            <h3 class="font-semibold text-white">API Configuration</h3>
+                            <p class="text-xs text-slate-500 mt-1">Manage your connection to AI providers</p>
+                        </div>
+                        <div class="p-6 space-y-5">
+                            <div class="grid gap-2">
+                                <label class="text-sm font-medium text-slate-300">Provider</label>
+                                <div class="flex gap-4">
+                                    <label class="flex items-center gap-2 p-3 rounded-lg border border-primary-500 bg-primary-500/10 cursor-pointer">
+                                        <input type="radio" name="provider" checked class="accent-primary-500">
+                                        <span class="text-sm font-medium text-white">Minimax AI</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 p-3 rounded-lg border border-slate-700 bg-slate-800/50 cursor-pointer hover:border-slate-600">
+                                        <input type="radio" name="provider" class="accent-primary-500">
+                                        <span class="text-sm font-medium text-slate-300">OpenAI</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="grid gap-2">
+                                <label class="text-sm font-medium text-slate-300">API Key</label>
+                                <div class="relative">
+                                    <input type="password" value="sk-xxxxxxxxxxxxxxxx" class="input-dark w-full px-4 py-2.5 font-mono text-sm">
+                                    <button class="absolute right-3 top-2.5 text-slate-500 hover:text-white"><i class="fa-regular fa-eye"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="px-6 py-4 bg-white/[0.02] border-t border-white/5 flex justify-end">
+                            <button class="px-4 py-2 bg-white text-slate-900 font-semibold rounded-lg hover:bg-slate-200 transition-colors text-sm">Save Changes</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+             <div id="view-multi" class="view-section h-full hidden flex items-center justify-center">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fa-solid fa-person-digging text-2xl text-slate-400"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white">Feature in Development</h3>
+                    <p class="text-slate-500 mt-2">The Multi-Speaker interface is coming soon.</p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        function switchTab(tabId) {
+            // Update Navigation UI
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('active', 'bg-white/5', 'text-white');
+                el.classList.add('text-slate-400');
+                
+                // Reset styles
+                const icon = el.querySelector('i');
+                if(icon) icon.classList.remove('text-primary-400');
+            });
+
+            const activeNav = document.getElementById('nav-' + tabId);
+            activeNav.classList.add('active', 'bg-white/5', 'text-white');
+            activeNav.classList.remove('text-slate-400');
+
+            // Switch Views
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById('view-' + tabId).classList.remove('hidden');
+
+            // Update Header Title
+            const titles = {
+                'tts': 'Text to Speech',
+                'clone': 'Voice Cloning Studio',
+                'multi': 'Multi-Speaker Projects',
+                'settings': 'Global Settings'
+            };
+            document.getElementById('page-title').textContent = titles[tabId];
+        }
+
+        // Init
+        switchTab('tts');
+    </script>
+</body>
+</html>
